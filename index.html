@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 3 — Các cơ chế và thiết chế quan hệ lao động — Nguyên lý quan hệ lao động</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 3 — Các cơ chế và thiết chế quan hệ lao động</h1>
+    <p>43 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 43 câu, nộp bài mới chấm (tối đa 43 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/43</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/43</div>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="review" id="review"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Cơ chế hai bên vận hành ở cấp:", "options": {"A": "Ngành và doanh nghiệp", "B": "Ngành và Quốc gia", "C": "Quốc gia và Quốc tế", "D": "Doanh nghiệp và Quốc gia"}, "answer": "A"}, {"n": 2, "q": "Cơ chế điều chỉnh, xác định tiền lương cấp quốc gia là cơ chế:", "options": {"A": "3 bên", "B": "2 bên", "C": "1 bên", "D": "4 bên"}, "answer": "A"}, {"n": 3, "q": "Cơ chế điều chỉnh, xác định tiền lương cấp doanh nghiệp là cơ chế:", "options": {"A": "3 bên", "B": "2 bên", "C": "1 bên", "D": "4 bên"}, "answer": "B"}, {"n": 4, "q": "Chủ thể trong cơ chế hai bên là:", "options": {"A": "Người lao động và công đoàn", "B": "Người lao động và người sử dụng lao động", "C": "Người sử dụng lao động và nhà nước", "D": "Người lao động và nhà nước"}, "answer": "B"}, {"n": 5, "q": "Nội dung cần giải quyết trong cơ chế hai bên:", "options": {"A": "Vấn đề đặc thù của Ngành", "B": "Vấn đề đặc thù của Doanh nghiệp", "C": "Vấn đề đặc thù của Ngành và Doanh nghiệp", "D": "Vấn đề của Quốc gia"}, "answer": "C"}, {"n": 6, "q": "Đặc điểm của cơ chế hai bên không bao gồm:", "options": {"A": "Là sự dàn xếp trực tiếp giữa người lao động và người sử dụng lao động", "B": "Hoạt động ở cấp ngành và doanh nghiệp", "C": "Linh hoạt về chủ thể", "D": "Có khuôn khổ pháp lý ổn định, rõ ràng và có hiệu lực cao"}, "answer": "D"}, {"n": 7, "q": "Sản phẩm đầu ra của cơ chế hai bên và ba bên là:", "options": {"A": "Tiêu chuẩn lao động", "B": "Tiêu chuẩn xã hội", "C": "Tiêu chuẩn kinh tế", "D": "Tiêu chuẩn chính trị"}, "answer": "A"}, {"n": 8, "q": "Các tổ chức đại diện cho người lao động thuộc loại thiết chế:", "options": {"A": "Đại diện", "B": "Tham vấn", "C": "Hỗ trợ", "D": "Quản lý"}, "answer": "A"}, {"n": 9, "q": "Cơ chế ba bên chủ yếu hoạt động ở cấp:", "options": {"A": "Ngành, địa phương và doanh nghiệp", "B": "Địa phương, quốc gia và quốc tế", "C": "Ngành, địa phương và quốc gia", "D": "Ngành, quốc gia và quốc tế"}, "answer": "B"}, {"n": 10, "q": "Đặc điểm của cơ thế hai bên KHÔNG bao gồm:", "options": {"A": "Là sự dẫn xếp trực tiếp giữa người lao động và người sử dụng lao động", "B": "Hoạt động edp ngành và doanh nghiệp C Linh hoạt chủ thể", "D": "Có khuôn khổ pháp lý ổn định, rõ ràng và có hiệu lực cao."}, "answer": "D"}, {"n": 11, "q": "Nội dung dàn xếp của cơ chế ba bên:", "options": {"A": "Những quyết định mang tính pháp lý từ phía nhà nước", "B": "Những vấn đề đặc thù của doanh nghiệp", "C": "Những vấn đề đúc thủ của ngành", "D": "Những vấn đề đặc thù của doanh nghiệp và ngành"}, "answer": "A"}, {"n": 12, "q": "Thỏa ước lao động tập thể là sản phẩm của", "options": {"A": "Cơ chế hai bên", "B": "Cơ chế ba bên", "C": "Cơ chế điều tiết", "D": "Cơ chế tự quyết"}, "answer": "A"}, {"n": 13, "q": "Hoạt động của cơ chế ba bên KHÔNG bao gồm:", "options": {"A": "Điều chỉnh nội quy lao động trong doanh nghiệp cụ thể", "B": "Điều chỉnh pháp luật lao động.", "C": "Điều chỉnh tiền lương tối thiểu", "D": "Điều chỉnh chỉnh sách kinh tế - xã hội"}, "answer": "A"}, {"n": 14, "q": "Việc vận dụng cơ chế ba bên vào xây dựng chính sách kinh tế - xã hội, pháp luật lao động là:", "options": {"A": "Không hiệu quả", "B": "Hiệu quả", "C": "Gây ra nhiều xung đột", "D": "Không có tác dụng trong xây dựng chính sách và pháp luật"}, "answer": "B"}, {"n": 15, "q": "Thỏa ước lao động tập thể ngành dệt may là sản phẩm của:", "options": {"A": "Cơ chế hai bên?", "B": "Cơ chế ba bên", "C": "Phối hợp cơ chế hai bên và ba bên", "D": "Cơ chế can thiệp của chính phủ"}, "answer": "A"}, {"n": 16, "q": "Nội dung cơ chế ba bên KHÔNG bao gồm:", "options": {"A": "Nội dung mang tính chất vi mô", "B": "Nội dung mang tính chất vĩ mô", "C": "Nội dung phát triển kinh tế", "D": "Nội dung phát triển văn hóa - xã hội"}, "answer": "A"}, {"n": 17, "q": "Hình thức tham vấn trong quan hệ lao động được hiểu là:", "options": {"A": "Các bên liên hệ, trao đổi những vấn đề cơ bản nhất mà mình quan tâm", "B": "Các bên lấy ý kiến của nhau trước khi đưa ra quyết định", "C": "Các bên thương lượng vấn đề mà mình quan tâm", "D": "Các bên thông báo cho nhau những nội dung liên quan đến bên kia"}, "answer": "B"}, {"n": 18, "q": "Cơ chế hai bên là cách thức mà người lao động và người sử dụng lao động giải quyết vấn đề theo hướng:", "options": {"A": "Đấu tranh", "B": "Hợp tác", "C": "Nhượng bộ", "D": "Thỏa hiệp"}, "answer": "B"}, {"n": 19, "q": "Cơ chế hai bên vận hành ở cấp", "options": {"A": "Quốc gia và quốc tế", "B": "Doanh nghiệp và quốc gia", "C": "Ngành và doanh nghiệp", "D": "Ngành và quốc gia"}, "answer": "C"}, {"n": 20, "q": "Chiến lược phát triển kinh tế, những quy định pháp lý từ phía nhà nước được hình thành từ cơ chế :", "options": {"A": "Cơ chế hai bên", "B": "Cơ chế ba bên", "C": "Cơ chế tự quyết", "D": "Cơ chế điều tiết"}, "answer": "B"}, {"n": 21, "q": "Tính đặc định và chủ thể trong cơ chế ba bên được thể hiện ở:", "options": {"A": "Chính phủ thảo luận với đại diện người sử dụng lao động", "B": "Chính phủ thảo luận với đại diện người lao động", "C": "Chính phủ thảo luận với đại diện của người lao động và người sử dụng lao động", "D": "Chính phủ lựa chọn tổ chức đại diện của người lao động và người sử dụng lao động"}, "answer": "C"}, {"n": 22, "q": "Cơ chế điều chỉnh, xác định tiên lượng cấp doanh nghiệp là cơ chế :", "options": {"A": "Ba bên", "B": "Hai bên", "C": "Bốn bên", "D": "Một bên"}, "answer": "B"}, {"n": 23, "q": "Tổ chức hoạt động theo cơ chế ba bên là:", "options": {"A": "Hội đồng tiền lương quốc gia", "B": "Tổ chức giới chủ thế giới Câu", "C": "Tổ chức đại diện người lao động", "D": "Các hiệp hội doanh nghiệp"}, "answer": "A"}, {"n": 24, "q": "Chủ thể trong cơ chế hai bên là:", "options": {"A": "Người lao động và công đoàn", "B": "Người lao động và người sử dụng lao động", "C": "Người sử dụng lao động và nhà nước", "D": "Người lao động và nhà nước"}, "answer": "B"}, {"n": 25, "q": "Nội dung cần giải quyết trong cơ chế hai bên :", "options": {"A": "Vấn đề đặc thù của ngành", "B": "Vấn đề đặc thù của doanh nghiệp", "C": "Vấn đề đặc thù của ngành và doanh nghiệp", "D": "Vấn đề của quốc gia"}, "answer": "C"}, {"n": 26, "q": "Cơ chế hai bên là cách thức dàn xếp vấn đề giữa :", "options": {"A": "Người sử dụng lao động với chính phủ", "B": "Người lao động với chính phủ", "C": "Người lao động và người sử dụng lao động", "D": "Người lao động, người sử dụng lao động và chính phú"}, "answer": "C"}, {"n": 27, "q": "Trong cơ chế ba bên, chính luận vấn đề với :", "options": {"A": "Từng doanh nghiệp", "B": "Đại diện người lao động", "C": "Đại diện người sử dụng lao động", "D": "Tổ chức lao động quốc tế phủ KHÔNG thảo"}, "answer": "A"}, {"n": 28, "q": "Việc vận dụng cơ chế hai bên vào giải quyết vấn đề của người lao động và người sử dụng lao động là :", "options": {"A": "Không hiệu quả", "B": "Hiệu quả", "C": "Gây ra nhiều xung đột", "D": "Không có tác dụng giải quyết vấn đề"}, "answer": "B"}, {"n": 29, "q": "Để cơ chế ba bên hoạt động có hiệu quả, KHÔNG bao gồm điều kiện :", "options": {"A": "Các tổ chức đại diện phải do nhà nước thành lập", "B": "Thị trường lao động phát triển ở một trình độ nhất định", "C": "Tổ chức đại diện của người lao động và người sử dụng lao động có tính đại diện cao", "D": "Hệ thống pháp luật quy định rõ ràng về cơ chế ba bên"}, "answer": "A"}, {"n": 30, "q": "Sản phẩm đầu ra của cơ chế hai bên và ba bên là :", "options": {"A": "Tiêu chuẩn lao động", "B": "Tiêu chuẩn xã hội", "C": "Tiêu chuẩn kinh tế", "D": "Tiêu chuẩn chính trị"}, "answer": "A"}, {"n": 31, "q": "Điều kiện để cơ chế hai bên hoạt động có hiệu quả KHÔNG bao gồm:", "options": {"A": "Chủ thể linh hoạt, đa dạng", "B": "Khuôn khổ pháp lý ổn định, rõ ràng, có hiệu lực cao", "C": "Thị trường lao động thực sự phát triển", "D": "Có sự hỗ trợ của chính phủ, cơ quan trung gian, độc lập"}, "answer": "A"}, {"n": 32, "q": "Để cơ chế ba bên hoạt động có hiệu quả, KHÔNG bao gồm điều kiện:", "options": {"A": "Các tổ chức đại diện phải do nhà nước thành lập", "B": "Thị trường lao động phát triển ở một trình độ nhất định", "C": "Tổ chức đại diện của người lao động và người sử dụng lao động có tính đại diện cao", "D": "Hệ thống pháp luật quy định rõ ràng về cơ chế ba bên"}, "answer": "A"}, {"n": 33, "q": "Trong cơ chế ba bên, chính phủ không thảo luận vấn đề với:", "options": {"A": "Từng doanh nghiệp", "B": "Đại diện người lao động", "C": "Đại diện người sử dụng lao động", "D": "Tổ chức lao động quốc tế"}, "answer": "A"}, {"n": 34, "q": "Cơ chế quan hệ lao động được hiểu là:", "options": {"A": "Các quy định pháp luật về hợp đồng", "B": "Tổng thể nguyên tắc, phương thức, công cụ điều chỉnh sự tương tác giữa các chủ thể lao động", "C": "Sự can thiệp của Nhà nước trong mọi trường hợp", "D": "Hoạt động sản xuất kinh doanh"}, "answer": "B"}, {"n": 35, "q": "Cơ chế hai bên trong quan hệ lao động dựa trên:", "options": {"A": "Quan hệ trực tiếp giữa NLĐ và NSDLĐ", "B": "Nhà nước điều tiết toàn diện", "C": "Các tổ chức phi chính phủ", "D": "Sự áp đặt từ phía công đoàn"}, "answer": "A"}, {"n": 36, "q": "Cơ chế ba bên trong quan hệ lao động bao gồm:", "options": {"A": "Người lao động, người sử dụng lao động, Nhà nước", "B": "Công đoàn, hiệp hội ngành nghề, khách hàng", "C": "Nhà nước, doanh nghiệp, cộng đồng xã hội", "D": "Nhà nước, tổ chức quốc tế, doanh nghiệp"}, "answer": "A"}, {"n": 37, "q": "Thiết chế tham vấn có chức năng chính là:", "options": {"A": "Đưa ra quyết định pháp lý bắt buộc", "B": "Giúp các bên thảo luận, góp ý chính sách", "C": "Giải quyết tranh chấp bằng tòa án", "D": "Kiểm tra tài chính doanh nghiệp"}, "answer": "B"}, {"n": 38, "q": "Thiết chế phán xét trong quan hệ lao động ở Việt Nam gồm:", "options": {"A": "Hội đồng tiền lương quốc gia", "B": "Tòa án lao động và trọng tài lao động", "C": "Thanh tra lao động", "D": "Công đoàn cấp trên"}, "answer": "B"}, {"n": 39, "q": "Một trong các nguyên tắc can thiệp của Nhà nước trong quan hệ lao động là:", "options": {"A": "Nguyên tắc pháp quyền", "B": "Nguyên tắc áp đặt", "C": "Nguyên tắc một chiều", "D": "Nguyên tắc ưu tiên giới chủ"}, "answer": "A"}, {"n": 40, "q": "Cơ chế đa doanh nghiệp phản ánh:", "options": {"A": "Quan hệ trong một doanh nghiệp cụ thể", "B": "Quan hệ vượt ra khỏi phạm vi một doanh nghiệp, nhiều bên tham gia", "C": "Quan hệ cá nhân – cá nhân", "D": "Chỉ có ở doanh nghiệp nhà nước"}, "answer": "B"}, {"n": 41, "q": "Thiết chế hỗ trợ trong quan hệ lao động có mục tiêu:", "options": {"A": "Hỗ trợ thực hiện quyền và nghĩa vụ của các bên", "B": "Quyết định thay thế các bên", "C": "Áp đặt lợi ích cho người sử dụng lao động", "D": "Chỉ quản lý hoạt động đình công"}, "answer": "A"}, {"n": 42, "q": "Cơ chế quan hệ lao động có thể khác nhau giữa các quốc gia do:", "options": {"A": "Trình độ phát triển kinh tế, chính trị và văn hóa", "B": "Sự giống nhau về truyền thống", "C": "Quy định của WTO", "D": "Toàn cầu hóa làm đồng nhất mọi cơ chế"}, "answer": "A"}, {"n": 43, "q": "Đặc trưng của thiết chế phán xét là:", "options": {"A": "Không có giá trị pháp lý", "B": "Mang tính cưỡng chế thi hành", "C": "Chỉ mang tính khuyến nghị", "D": "Do công đoàn quyết định"}, "answer": "B"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 43 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.toggle('hidden', mode !== 'exam');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length + " (câu " + item.n + ")";
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  if(mode !== 'practice'){ document.getElementById('scoreLive').textContent = ""; return; }
+  let done = 0, right = 0;
+  order.forEach((it, i) => { if(checkedPractice[i]){ done++; if(picked[i] !== undefined && it.options[picked[i]].text === it.answerText) right++; } });
+  document.getElementById('scoreLive').textContent = done ? ("Đúng " + right + "/" + done) : "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+</script>
+</body>
+</html>
